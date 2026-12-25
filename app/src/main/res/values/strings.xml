@@ -1,0 +1,53 @@
+<resources>
+    <string name="app_name">Zeno</string>
+    <string name="nora_tagline">Instant Voice Intelligence</string>
+    <string name="nav_home">Zeno</string>
+    <string name="nav_commands">Controls</string>
+    <string name="nav_history">Log</string>
+    <string name="nav_settings">Voice</string>
+
+    <string name="state_idle">Ready when you are</string>
+    <string name="state_listening">Listening…</string>
+    <string name="state_thinking">Thinking…</string>
+    <string name="state_executing">Executing command…</string>
+    <string name="state_speaking">Speaking…</string>
+    <string name="state_paused">Paused</string>
+
+    <string name="action_enter_pip">Float PiP</string>
+    <string name="action_start_listening">Start Listening</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_mute_voice">Mute Voice</string>
+    <string name="action_unmute_voice">Unmute Voice</string>
+    <string name="action_send">Send</string>
+    <string name="action_clear_history">Clear log</string>
+    <string name="action_open">Open</string>
+    <string name="action_allow_mic">Enable Microphone</string>
+
+    <string name="hint_command_input">Ask Zeno or say a command…</string>
+    <string name="hint_search_history">Search commands or replies</string>
+
+    <string name="pip_action_listen">Listen</string>
+    <string name="pip_action_stop">Stop</string>
+    <string name="pip_action_mute">Mute</string>
+    <string name="pip_action_unmute">Speak</string>
+
+    <string name="mic_permission_title">Voice Control Needs Microphone</string>
+    <string name="mic_permission_body">Allow microphone access so Zeno can hear natural commands and respond hands-free. You can still type commands anytime.</string>
+
+    <string name="empty_history_title">No commands yet</string>
+    <string name="empty_history_body">Say “Turn on the flashlight”, “Set a 5 minute timer”, or ask Zeno anything to start your log.</string>
+
+    <string name="cd_nora_orb">Zeno voice orb</string>
+    <string name="cd_enter_pip">Minimize Zeno to corner Picture-in-Picture</string>
+    <string name="cd_send_command">Send command</string>
+    <string name="cd_toggle_mic">Toggle microphone listening</string>
+    <string name="cd_toggle_voice">Toggle voice output</string>
+    <string name="cd_expand_pip">Expand from corner dock</string>
+
+    <string name="accessibility_service_label">Zeno Screen Control</string>
+    <string name="accessibility_service_description">Lets Zeno tap buttons, type text, scroll, swipe, and use Back, Home, or Recents on your screen only when you explicitly ask by voice or text.</string>
+    <string name="accessibility_disclosure_title">Enable Zeno Screen Control?</string>
+    <string name="accessibility_disclosure_body">When enabled, Zeno uses Android\'s Accessibility Service to read visible button labels and text fields on the active screen so it can tap, type, scroll, and press Back, Home, or Recents when you ask.\n\nZeno only performs actions you request. Screen contents are never sold or shared in the background, and you can turn this off anytime in Android Accessibility Settings.\n\nNote: Apps using Accessibility Service are not eligible for the Google Play Creator Program.</string>
+    <string name="accessibility_disclosure_confirm">Open Accessibility Settings</string>
+    <string name="accessibility_disclosure_cancel">Not Now</string>
+</resources>

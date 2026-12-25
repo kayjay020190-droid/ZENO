@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private per-user Zeno account profile, AI preferences, onboarding state, and subscription entitlement.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "description": "Private user email address from Google Sign-In."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional avatar URL."
+        },
+        "preferredProvider": {
+          "type": "string",
+          "enum": ["GEMINI", "OPENAI", "ANTHROPIC", "OPENROUTER"],
+          "description": "Default AI provider selected by the user."
+        },
+        "customInstructions": {
+          "type": "string",
+          "description": "User-saved assistant rules and memory."
+        },
+        "subscriptionTier": {
+          "type": "string",
+          "enum": ["free", "pro"],
+          "description": "Current plan tier."
+        },
+        "subscriptionProductId": {
+          "type": "string",
+          "description": "Optional Google Play product ID for active plan."
+        },
+        "subscriptionActive": {
+          "type": "boolean",
+          "description": "Whether a paid Play Billing entitlement is currently active."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Whether the user finished the initial guided setup."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "preferredProvider",
+        "customInstructions",
+        "subscriptionTier",
+        "subscriptionActive",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudMessage": {
+      "title": "CloudMessage",
+      "description": "Per-user synced conversation and executed action log entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["USER", "NORA"],
+          "description": "Message author."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message content."
+        },
+        "actionLabel": {
+          "type": "string",
+          "description": "Optional executed action badge label."
+        },
+        "actionDetail": {
+          "type": "string",
+          "description": "Optional executed action detail."
+        },
+        "actionType": {
+          "type": "string",
+          "description": "Optional executed action type identifier."
+        },
+        "actionSucceeded": {
+          "type": "boolean",
+          "description": "Optional action success indicator."
+        },
+        "errorFlag": {
+          "type": "boolean",
+          "description": "True when the message reports an error."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sender",
+        "text",
+        "errorFlag",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private profile and preferences isolated strictly to the signed-in owner."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CloudMessage" },
+      "description": "Per-user conversation and command history log."
+    }
+  }
+}

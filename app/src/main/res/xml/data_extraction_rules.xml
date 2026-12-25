@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Exclude device-only preferences containing user-supplied optional AI API keys -->
+        <exclude domain="file" path="datastore/nora_prefs_v1.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <!-- Do not transfer unencrypted third-party API keys between devices automatically -->
+        <exclude domain="file" path="datastore/nora_prefs_v1.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

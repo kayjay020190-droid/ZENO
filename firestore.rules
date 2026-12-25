@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() <= 200 &&
+        (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 600)) &&
+        data.preferredProvider in ['GEMINI', 'OPENAI', 'ANTHROPIC', 'OPENROUTER'] &&
+        data.customInstructions is string && data.customInstructions.size() <= 2000 &&
+        data.subscriptionTier in ['free', 'pro'] &&
+        (!('subscriptionProductId' in data) || data.subscriptionProductId == null || (data.subscriptionProductId is string && data.subscriptionProductId.size() <= 128)) &&
+        data.subscriptionActive is bool &&
+        data.onboardingCompleted is bool;
+    }
+
+    function isValidCloudMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.sender in ['USER', 'NORA'] &&
+        data.text is string && data.text.size() > 0 && data.text.size() <= 4000 &&
+        (!('actionLabel' in data) || data.actionLabel == null || (data.actionLabel is string && data.actionLabel.size() <= 120)) &&
+        (!('actionDetail' in data) || data.actionDetail == null || (data.actionDetail is string && data.actionDetail.size() <= 240)) &&
+        (!('actionType' in data) || data.actionType == null || (data.actionType is string && data.actionType.size() <= 64)) &&
+        (!('actionSucceeded' in data) || data.actionSucceeded == null || data.actionSucceeded is bool) &&
+        data.errorFlag is bool;
+    }
+
+    // Per-user private profile (contains PII email -> strictly owner-only read/write)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'email', 'preferredProvider',
+          'customInstructions', 'subscriptionTier', 'subscriptionActive',
+          'onboardingCompleted', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'email', 'photoUrl', 'preferredProvider',
+          'customInstructions', 'subscriptionTier', 'subscriptionProductId',
+          'subscriptionActive', 'onboardingCompleted', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoUrl', 'preferredProvider',
+          'customInstructions', 'subscriptionTier', 'subscriptionProductId',
+          'subscriptionActive', 'onboardingCompleted', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Per-user synced messages & command history
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(messageId) &&
+          incoming().keys().hasAll(['userId', 'sender', 'text', 'errorFlag', 'createdAt']) &&
+          incoming().keys().hasOnly([
+            'userId', 'sender', 'text', 'actionLabel', 'actionDetail',
+            'actionType', 'actionSucceeded', 'errorFlag', 'createdAt'
+          ]) &&
+          incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+          isValidCloudMessage(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+  }
+}
